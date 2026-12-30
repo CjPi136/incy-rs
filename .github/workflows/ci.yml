@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux x64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Установка зависимостей Slint / winit
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxkbcommon-dev libfontconfig1-dev libxcb1-dev \
+            libxcb-shape0-dev libxcb-xfixes0-dev libx11-dev libwayland-dev
+
+      - name: Сборка release
+        run: cargo build -p vpn-ui -p vpn-cli --release
+
+      - name: Упаковка Linux-дистрибутива
+        run: ./packaging/linux/build-dist.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: incy-rs-linux-x64
+          path: dist/incy-rs-linux-x64.tar.gz
+
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Сборка и упаковка
+        shell: pwsh
+        run: ./packaging/windows/build.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: incy-rs-windows-x64
+          path: dist/incy-rs-windows-x64.zip
+
+  release:
+    name: GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/incy-rs-linux-x64/incy-rs-linux-x64.tar.gz
+            artifacts/incy-rs-windows-x64/incy-rs-windows-x64.zip
