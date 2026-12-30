@@ -43,7 +43,7 @@
 ### Linux
 
 ```bash
-git clone <URL_РЕПОЗИТОРИЯ> incy-rs
+git clone (https://github.com/CjPi136/incy-rs.git) incy-rs
 cd incy-rs
 ./install.sh
 ```
