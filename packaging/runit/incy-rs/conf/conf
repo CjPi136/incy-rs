@@ -1,0 +1,15 @@
+# Конфигурация runit-сервиса INCY RS
+# Пользователь, от имени которого работает VPN-демон
+INCY_USER=incy
+
+# Домашний каталог пользователя (там хранятся ~/.config/incy-rs и ~/.local/share/incy-rs)
+INCY_HOME=/home/incy
+
+# Путь к бинарнику incy-vpn
+INCY_BIN=/usr/local/bin/incy-vpn
+
+# Дополнительные аргументы: --server <id|имя|номер> --tun --system-proxy --refresh
+INCY_ARGS="--server 1"
+
+# Файл со ссылкой на сервер или URL подписки (по одной ссылке в строке, # — комментарий)
+# INCY_SUB_FILE=/etc/incy-rs/subscription.txt

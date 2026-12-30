@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=INCY RS
+Comment=Лёгкий VPN-клиент (VLESS Reality, Hysteria2, VMess, Trojan, Shadowsocks)
+Exec=incy-rs
+Icon=incy-rs
+Terminal=false
+Categories=Network;VPN;
+StartupWMClass=incy-rs

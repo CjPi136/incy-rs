@@ -1,0 +1,23 @@
+[Unit]
+Description=INCY RS VPN daemon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@INCY_USER@
+Group=@INCY_GROUP@
+Environment=HOME=@INCY_HOME@
+Environment=XDG_CONFIG_HOME=@INCY_HOME@/.config
+Environment=XDG_DATA_HOME=@INCY_HOME@/.local/share
+Environment=XDG_RUNTIME_DIR=/run/user/@INCY_UID@
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/@INCY_UID@/bus
+EnvironmentFile=-/etc/incy-rs/systemd.conf
+ExecStart=@INCY_BIN@ daemon $INCY_ARGS
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

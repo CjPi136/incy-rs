@@ -1,0 +1,3 @@
+#!/bin/sh
+mkdir -p /var/log/incy-rs
+exec svlogd -tt /var/log/incy-rs

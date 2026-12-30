@@ -1,0 +1,31 @@
+#!/bin/sh
+exec 2>&1
+
+CONF=/etc/incy-rs/conf
+[ -r "$CONF" ] && . "$CONF"
+
+: "${INCY_USER:=incy}"
+: "${INCY_HOME:=/home/$INCY_USER}"
+: "${INCY_BIN:=/usr/local/bin/incy-vpn}"
+: "${INCY_ARGS:=}"
+: "${INCY_SUB_FILE:=}"
+
+if [ -n "$INCY_SUB_FILE" ] && [ -r "$INCY_SUB_FILE" ]; then
+    INCY_ARGS="$INCY_ARGS --sub-file $INCY_SUB_FILE"
+fi
+
+RUNTIME_DIR=""
+DBUS_ADDR=""
+UID_N="$(id -u "$INCY_USER" 2>/dev/null || true)"
+if [ -n "$UID_N" ] && [ -d "/run/user/$UID_N" ]; then
+    RUNTIME_DIR="/run/user/$UID_N"
+    DBUS_ADDR="unix:path=/run/user/$UID_N/bus"
+fi
+
+exec chpst -u "$INCY_USER" \
+    env HOME="$INCY_HOME" \
+        XDG_CONFIG_HOME="$INCY_HOME/.config" \
+        XDG_DATA_HOME="$INCY_HOME/.local/share" \
+        XDG_RUNTIME_DIR="$RUNTIME_DIR" \
+        DBUS_SESSION_BUS_ADDRESS="$DBUS_ADDR" \
+        "$INCY_BIN" daemon $INCY_ARGS
